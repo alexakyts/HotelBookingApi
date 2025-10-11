@@ -1,0 +1,43 @@
+﻿@page
+@model HotelBooking.Presentation.Pages.BookingsModel
+@{
+    ViewData["Title"] = "Мої Бронювання";
+}
+
+<h1>@ViewData["Title"]</h1>
+@if (!Model.UserBookings.Any())
+{
+    <div class="alert alert-info">У вас ще немає жодного бронювання.</div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Готель</th>
+                <th>Номер</th>
+                <th>Ціна за ніч</th>
+                <th>Дата Бронювання</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model.UserBookings)
+            {
+                <tr>
+                    <td>@booking.Id</td>
+                    <td>@booking.Room?.Hotel?.Name</td>
+                    <td>#@booking.RoomId</td>
+                    <td>@booking.Room?.PricePerNight.ToString("C")</td>
+                    <td>@booking.BookingDate.ToShortDateString()</td>
+                    <td>
+                        <form method="post" asp-page-handler="Cancel" asp-route-bookingId="@booking.Id">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Ви впевнені, що хочете скасувати бронювання?');">Скасувати</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

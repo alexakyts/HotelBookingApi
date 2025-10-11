@@ -1,0 +1,50 @@
+﻿@page
+@model HotelBooking.Presentation.Pages.AdminBookingsModel
+@{
+    ViewData["Title"] = "Усі Бронювання";
+}
+
+<h1>Усі Бронювання в Системі</h1>
+<p class="lead">Повний список бронювань, зроблених клієнтами.</p>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-info">@Model.StatusMessage</div>
+}
+
+@if (!Model.AllBookings.Any())
+{
+    <div class="alert alert-info">Жодне бронювання ще не було зроблено.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Користувач (Email)</th>
+                <th>Готель / Номер</th>
+                <th>Ціна / Місткість</th>
+                <th>Дата Бронювання</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model.AllBookings)
+            {
+                <tr>
+                    <td>@booking.Id</td>
+                    <td>@booking.User?.Email</td>
+                    <td>@booking.Room?.Hotel?.Name (#@booking.RoomId)</td>
+                    <td>@booking.Room?.PricePerNight.ToString("C") / @booking.Room?.Capacity осіб</td>
+                    <td>@booking.BookingDate.ToShortDateString()</td>
+                    <td>
+                        <form method="post" asp-page-handler="Cancel" asp-route-bookingId="@booking.Id">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Адмін: Ви впевнені, що хочете скасувати бронювання?');">Скасувати</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

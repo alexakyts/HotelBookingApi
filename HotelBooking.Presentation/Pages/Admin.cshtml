@@ -1,0 +1,119 @@
+﻿@page
+@model HotelBooking.Presentation.Pages.AdminModel
+@{
+    ViewData["Title"] = "Адмін Панель";
+}
+
+<h1>Панель Адміністратора</h1>
+<p class="lead">Огляд системи, загальна статистика та управління даними.</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card bg-light mb-3">
+            <div class="card-header">Усього Готелів</div>
+            <div class="card-body">
+                <h3 class="card-text text-center text-primary">@Model.TotalHotels</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light mb-3">
+            <div class="card-header">Усього Бронювань</div>
+            <div class="card-body">
+                <h3 class="card-text text-center text-primary">@Model.TotalBookings</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<hr />
+
+<div class="row">
+    <div class="col-md-12">
+        <h2>Топ-5 Готелів за Кількістю Бронювань</h2>
+        <div class="card p-3 shadow-sm">
+            <canvas id="bookingsChart" height="150"></canvas>
+        </div>
+    </div>
+</div>
+
+<h2 class="mt-4">Деталізація Статистики</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Назва Готелю</th>
+            <th>Кількість Бронювань</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (int i = 0; i < Model.BookingStats.Count; i++)
+        {
+            var stat = Model.BookingStats[i];
+            <tr>
+                <td>@(i + 1)</td>
+                <td>@stat.HotelName</td>
+                <td>@stat.TotalBookedRooms</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var labels = @Html.Raw(Model.ChartLabelsJson);
+            var data = @Html.Raw(Model.ChartDataJson);
+            var ctx = document.getElementById('bookingsChart').getContext('2d');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Кількість Бронювань',
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.6)',
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(75, 192, 192, 0.6)',
+                            'rgba(153, 102, 255, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Кількість Бронювань'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Найпопулярніші Готелі (Топ-5)'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

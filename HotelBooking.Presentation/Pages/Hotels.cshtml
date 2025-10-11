@@ -1,0 +1,84 @@
+﻿@page
+@model HotelBooking.Presentation.Pages.HotelsModel
+@{
+    ViewData["Title"] = "Пошук та Бронювання";
+}
+
+<h1>Пошук та Бронювання Номерів</h1>
+
+<div class="card p-4 mb-4 shadow-sm">
+    <h4 class="card-title">Параметри Пошуку</h4>
+    <form method="get">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Search.HotelName" class="form-label">Назва Готелю (частково)</label>
+                <input asp-for="Search.HotelName" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Search.CheckInDate" class="form-label">Дата Заїзду</label>
+                <input asp-for="Search.CheckInDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Search.CheckOutDate" class="form-label">Дата Виїзду</label>
+                <input asp-for="Search.CheckOutDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Шукати</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success mt-3">@Model.StatusMessage</div>
+}
+@if (Model.AvailableRooms.Any())
+{
+    <h2>Доступні Номери (@Model.AvailableRooms.Count)</h2>
+    <div class="row">
+        @foreach (var room in Model.AvailableRooms)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@room.Hotel.Name - Номер #@room.Id</h5>
+                        <p class="card-text">
+                            Місткість: **@room.Capacity** осіб<br />
+                            Ціна за ніч: **@room.PricePerNight.ToString("C")**
+                        </p>
+                        <form method="post" asp-page-handler="Book" asp-route-roomId="@room.Id">
+                            <input type="hidden" asp-for="Search.CheckInDate" name="checkIn" />
+                            <input type="hidden" asp-for="Search.CheckOutDate" name="checkOut" />
+
+                            <button type="submit" class="btn btn-success"
+                                    @if (Model.Search.CheckInDate == default || Model.Search.CheckOutDate == default)
+                                    {
+                                        <text>disabled</text>
+                                    }
+        >
+                                        Забронювати
+                                    </button>
+                            @if (Model.Search.CheckInDate == default || Model.Search.CheckOutDate == default)
+                            {
+                                <small class="text-danger ms-2">Вкажіть дати для бронювання</small>
+                            }
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (Model.IsSearchAttempted)
+{
+    <div class="alert alert-warning">На жаль, за вказаними параметрами доступних номерів не знайдено.</div>
+}
+else
+{
+    <div class="alert alert-info">Введіть параметри пошуку (дати) та натисніть "Шукати", щоб побачити доступні номери.</div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
